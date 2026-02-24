@@ -151,10 +151,22 @@ export class DiscordChannel implements Channel {
     // Build content from text + attachments
     let content = fullMessage.content || '';
 
+    // Handle image attachments specially for vision capabilities
+    const imageAttachments = Array.from(fullMessage.attachments.values()).filter(att =>
+      att.contentType && att.contentType.startsWith('image/')
+    );
+
     // Append attachment URLs and names
     if (fullMessage.attachments.size > 0) {
       const attachmentInfo = fullMessage.attachments
-        .map(att => `[File: ${att.name}](${att.url})`)
+        .map(att => {
+          if (att.contentType && att.contentType.startsWith('image/')) {
+            // For images, use a special format that Claude Code can recognize as images
+            return `![Image: ${att.name}](${att.url})`;
+          } else {
+            return `[File: ${att.name}](${att.url})`;
+          }
+        })
         .join(' ');
       content = content ? `${content} ${attachmentInfo}` : attachmentInfo;
     }
